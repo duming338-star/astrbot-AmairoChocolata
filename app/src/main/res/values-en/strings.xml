@@ -424,6 +424,8 @@
     <string name="ui_opened_the_system_installer_if_you_cancel_select_install" formatted="false">"Opened the system installer. If you cancel, select Install again."</string>
     <string name="ui_version_18ab8">"Version: %1$s"</string>
     <string name="ui_developed_and_maintained_by">"Developed and maintained by %1$s"</string>
+    <string name="ui_original_project_developer_and_maintainer">"Original project developer and maintainer: %1$s"</string>
+    <string name="ui_original_author_s_github_profile">"Original author\'s GitHub profile"</string>
     <string name="ui_project_license">"Project license: %1$s"</string>
     <string name="ui_author_s_github_profile" formatted="false">"Author\'s GitHub profile"</string>
     <string name="ui_astrbot_and_napcat_support_independent_online_updates_retaining_configur" formatted="false">"AstrBot and NapCat support independent online updates, retaining configuration and providing rollback. Upgrade the matching runtime when Linux QQ, Python or underlying dependencies change."</string>

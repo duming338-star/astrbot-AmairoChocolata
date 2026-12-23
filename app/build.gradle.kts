@@ -31,7 +31,8 @@ val nativeLibs = (providers.gradleProperty("nativeLibsDir").orNull ?: localInput
 val channelBase = "https://raw.githubusercontent.com/JunWan666/astrbot-for-android/updates/stable"
 val updateCatalogUrl = providers.gradleProperty("updateCatalogUrl").getOrElse("$channelBase/astrbot.json")
 val napcatCatalogUrl = providers.gradleProperty("napcatCatalogUrl").getOrElse("$channelBase/napcat.json")
-val managerCatalogUrl = providers.gradleProperty("managerCatalogUrl").getOrElse("")
+val managerCatalogUrl = providers.gradleProperty("managerCatalogUrl").getOrElse(
+    "https://raw.githubusercontent.com/duming338-star/astrbot-AmairoChocolata/main/updates/manager.json")
 require(napcatCatalogUrl.isEmpty() || URI(napcatCatalogUrl).let {
     it.scheme == "https" && !it.host.isNullOrBlank() && it.userInfo == null && it.fragment == null
 }) { "napcatCatalogUrl must be an HTTPS URL without credentials or a fragment" }
@@ -47,6 +48,10 @@ require(updateCatalogUrl.isEmpty() || URI(updateCatalogUrl).let {
 val updatePublicKey = providers.gradleProperty("updatePublicKeyFile").getOrElse("../runtime/update-public-key.der").let {
     Base64.getEncoder().encodeToString(file(it).readBytes())
 }.orEmpty()
+val managerUpdatePublicKey = providers.gradleProperty("managerUpdatePublicKeyFile")
+    .getOrElse("../runtime/manager-update-public.der").let {
+        Base64.getEncoder().encodeToString(file(it).readBytes())
+    }.orEmpty()
 
 android {
     namespace = "io.astrbot.android"
@@ -61,6 +66,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "UPDATE_CATALOG_URL", "\"${updateCatalogUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "UPDATE_PUBLIC_KEY", "\"$updatePublicKey\"")
+        buildConfigField("String", "MANAGER_UPDATE_PUBLIC_KEY", "\"$managerUpdatePublicKey\"")
         buildConfigField("String", "NAPCAT_CATALOG_URL", "\"${napcatCatalogUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "MANAGER_CATALOG_URL", "\"${managerCatalogUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         ndk { abiFilters += if (bundledRuntime) listOf("arm64-v8a") else listOf("arm64-v8a", "x86_64") }

@@ -1,20 +1,34 @@
-# astrbot巧克甜恋美化版 2.52
+# astrbot巧克甜恋美化版 2.53
 
 基于 `JunWan666/astrbot-for-android` 1.4.1（commit `3ea3dc6`）重建并加入二改功能的自定义 APK。
 
 ## 文件
 
-- APK：`AstrBot-NRM-2.52-arm64-v8a.apk`
+- APK：`AstrBot-NRM-2.53-arm64-v8a.apk`
 - 软件名称：`astrbot巧克甜恋美化版`
 - 包名：`io.astrbot.android.nrm`
-- 版本：`2.52` / versionCode `20020`
+- 版本：`2.53` / versionCode `20021`
 - 架构：`arm64-v8a`
 - 最低系统：Android 8.0（API 26）
 - 大小：1,075,962,396 字节（约 1.00 GiB）
-- SHA-256：`24F88F521DAFD51CD6F2080F720DA54466AB8985F36627CAC2084C0ACA6057DF`
+- SHA-256：`0823F6B87A1E4C87F5385D29DF5F5FC64657BC15E18AF43BF7352C36BAC05FB4`
 - 签名：v1 + v2 + v3，RSA 3072
 - 证书：`CN=AstrBot NRM Edition, O=Custom Build, C=CN`
 - 证书 SHA-256：`DFBD0C176BAC74382F73717510273DD71AB9F0B8D91DE34109E80878C5D36CB1`
+
+## 2.53 作者与更新通道
+
+- 软件内“设置 → 关于 → 应用与组件版本”：
+  - 开发与维护：`duming_gudi`
+  - 新增原项目开发者与维护：`JunWan666`
+  - 作者 GitHub 主页：`https://github.com/duming338-star`
+  - 新增原项目作者 GitHub 主页：`https://github.com/JunWan666`
+- 软件内“检查更新”通道连接到新仓库：
+  `https://github.com/duming338-star/astrbot-AmairoChocolata`
+- 管理器更新目录使用独立的 ECDSA P-256 签名；公钥编入 APK，签名私钥不进入仓库。
+- README 增加原项目与原作者的感谢和链接。
+- 新仓库：`duming338-star/astrbot-AmairoChocolata`（旧仓库 `astrbot-choco-love` 已改为私有）。
+- 版本号 `2.53`，versionCode `20021`。
 
 ## 2.52 更名
 
@@ -325,7 +339,7 @@ Android 不允许应用在运行时把任意图片直接替换 APK 的启动器�
 
 ## 安装与使用
 
-1. 安装 `AstrBot-NRM-2.52-arm64-v8a.apk`。新包名可与旧的 `io.astrbot.android` 并存；同签名的 2.1.0、2.2.0、2.2.1、2.3.0、2.3.1、2.3.2、2.4.0、2.4.1、2.4.2、2.4.3、2.4.4、2.4.5、2.4.6、2.4.7、2.4.8、2.4.9、2.4.10、2.50、2.51 可直接覆盖升级。
+1. 安装 `AstrBot-NRM-2.53-arm64-v8a.apk`。新包名可与旧的 `io.astrbot.android` 并存；同签名的 2.1.0、2.2.0、2.2.1、2.3.0、2.3.1、2.3.2、2.4.0、2.4.1、2.4.2、2.4.3、2.4.4、2.4.5、2.4.6、2.4.7、2.4.8、2.4.9、2.4.10、2.50、2.51、2.52 可直接覆盖升级。
 2. 打开 App，按首页提示初始化 AstrBot 运行环境（需要解压内置 Ubuntu 镜像）。
 3. 在底部任务栏进入“Linux QQ”页面安装 QQ。
 4. 进入“扩展组件 → NotRainMeow”，点“下载并安装”，等待 NotRainMeow、Node.js 和兼容 hook 安装完成。
@@ -344,4 +358,4 @@ Android 不允许应用在运行时把任意图片直接替换 APK 的启动器�
 - 旧版 AstrBot 数据可通过旧 App 的“便携备份”导出，再在新 App 中导入。
 - 新应用首次使用需要重新初始化运行环境，不能直接复用旧包名的 `/data` 目录。
 - 这是自签名包，不能覆盖升级官方签名的旧 APK；需要新旧并存或卸载旧版后再安装。
-- 2.2.1 图标切换已在连接的 MIX 2S 上通过 ADB 验证；2.52 已完成源码构建、资源合并、APK 签名和 APK 结构校验。当前 ADB 设备未连接，更名后的启动器名称尚未在手机上实测。
+- 2.2.1 图标切换已在连接的 MIX 2S 上通过 ADB 验证；2.53 已完成源码构建、资源合并、APK 签名和 APK 结构校验。当前 ADB 设备未连接，作者信息弹窗和在线更新检查尚未在手机上实测。

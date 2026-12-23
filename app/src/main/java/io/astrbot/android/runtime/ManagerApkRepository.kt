@@ -35,6 +35,7 @@ internal class ManagerApkRepository(private val context: Context,
     private val source: String = BuildConfig.MANAGER_CATALOG_URL,
     private val providedClient: OkHttpClient? = null,
     private val now: () -> Long = System::currentTimeMillis) {
+    private val trust = UpdateTrust(context, BuildConfig.MANAGER_UPDATE_PUBLIC_KEY)
     private val clientDelegate = lazy { providedClient ?: OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS).callTimeout(30, TimeUnit.MINUTES)
         .followRedirects(false).followSslRedirects(false).build() }
@@ -46,7 +47,7 @@ internal class ManagerApkRepository(private val context: Context,
     private val partial = File(directory, "package.part")
     internal val apkFile = File(directory, "share/update.apk")
     val configured get() = source.isNotBlank()
-    private val scope by lazy { UpdateTrust.sha256(("manager\u0000" + source + "\u0000" + UpdateTrust(context).identity).toByteArray()) }
+    private val scope by lazy { UpdateTrust.sha256(("manager\u0000" + source + "\u0000" + trust.identity).toByteArray()) }
     private val sequenceFile get() = File(context.filesDir, "manifests/manager-sequences/$scope.json")
     private data class Entry(val info: ManagerApkInfo, val url: HttpUrl, val minSdk: Int,
         val abis: Set<String>, val signers: Set<String>, val packageName: String, val runtimeKind: String)
@@ -183,7 +184,7 @@ internal class ManagerApkRepository(private val context: Context,
         requireLocalized(envelope.toString().toByteArray().size <= MAX_CATALOG) { AppText.get(R.string.ui_manager_update_catalog_is_too_large) }
         val raw = Base64.decode(envelope.getString("payload"), Base64.NO_WRAP)
         requireLocalized(raw.size in 1..128 * 1024) { AppText.get(R.string.ui_unsupported_manager_update_catalog_format) }
-        UpdateTrust(context).verify(raw, Base64.decode(envelope.getString("signature"), Base64.NO_WRAP))
+        trust.verify(raw, Base64.decode(envelope.getString("signature"), Base64.NO_WRAP))
         val document = JSONObject(raw.toString(Charsets.UTF_8))
         requireLocalized(document.getInt("schema") == 1 && document.getString("component") == "manager" && document.getString("channel") == "stable") {
             AppText.get(R.string.ui_this_is_not_the_stable_manager_update_catalog)

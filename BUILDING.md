@@ -1,4 +1,4 @@
-﻿# 构建说明
+# 构建说明
 
 本项目基于 `JunWan666/astrbot-for-android`，源码仓库不包含约 1 GiB 的运行时资源。
 
@@ -91,4 +91,5 @@ sha256sum AstrBot-NRM-2.52-arm64-v8a.apk
 - `merge_assets.py` 只合并原版 APK 中的 `assets/` 和 `lib/arm64-v8a/` 文件，不会合并原版签名。
 - 如果更改版本号，请同步修改 `gradle.properties` 中的 `appVersionName`、`appVersionCode`。
 - 第三方许可信息和原版版权声明必须随源码和 APK 一并保留。
+- 管理器在线更新目录和公钥说明见 [updates/README.md](updates/README.md)。管理器更新签名私钥不包含在仓库中；更换它会导致现有安装包不能验证后续目录。
 

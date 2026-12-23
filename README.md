@@ -1,78 +1,133 @@
-# Astrbot 美化版
+# astrbot巧克甜恋美化版
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-2.53-blue.svg)](../../releases/latest)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg?logo=android&logoColor=white)](https://developer.android.com/)
+![Architecture](https://img.shields.io/badge/architecture-arm64--v8a-64748B.svg)
 
 基于 [JunWan666/astrbot-for-android](https://github.com/JunWan666/astrbot-for-android) `1.4.1` 修改的非官方 Android 美化版。
 
-* 当前版本：`2.51`
-* 包名：`io.astrbot.android.nrm`
-* 架构：`arm64-v8a`
-* 最低系统：Android 8.0
-* 安装包大小：约 1.0 GiB（内置运行环境）
+- 当前开发与维护：**duming_gudi**（[GitHub](https://github.com/duming338-star)）
+- 原项目开发者与维护：**JunWan666**（[GitHub](https://github.com/JunWan666)）
+- 当前仓库：https://github.com/duming338-star/astrbot-AmairoChocolata
+
+本项目主要做界面和个人化改造，不是 AstrBot 官方项目。
+
+## 下载
+
+**安装包在 GitHub Releases 里**。点击下载最新版本：
+
+[![Download Releases](https://img.shields.io/badge/Download-Releases-blue?style=for-the-badge)](../../releases/latest)
+
+Release 附件包含：
+
+- `AstrBot-NRM-2.53-arm64-v8a.apk` — 安装包
+- `Astrbot-Beautified-2.53-source.zip` — 源码归档
+- `Astrbot-ThirdPartyNotices-2.53.zip` — 第三方许可证和元数据
+- `SHA256SUMS.txt` — SHA-256 校验值
+
+版本信息：
+
+| 项目 | 值 |
+|---|---|
+| 当前版本 | `2.53` |
+| 包名 | `io.astrbot.android.nrm` |
+| 架构 | `arm64-v8a` |
+| 最低系统 | Android 8.0 |
+| 安装包大小 | 约 1.0 GiB |
+
+APK 使用固定自签名证书；与 2.1.0 之后的同签名版本可以直接覆盖升级。安装前建议先在管理器里停止 AstrBot、QQ 等服务。
 
 ## 功能
 
-* 重新设计的管理器界面，保留底部五项任务栏。
-* 主题、强调色、自定义强调色、应用图标和自定义图标。
-* 软件背景图上传、背景遮罩。
-* 卡片背景按页面独立设置：
+### 界面与外观
 
-  * 首页 AstrBot
-  * Linux QQ
-  * NRM
-  * 网页
-  * 设置
-* 卡片背景支持 Q版图库和本地上传，每个页面独立保存背景图、背景透明度和卡片透明度。
-* 卡片没有设置背景图时，可以单独调整卡片透明度。
-* Q版贴纸按页面独立设置：
+- 重新设计的管理器界面和底部五项任务栏。
+- 主题模式、预设强调色、自定义强调色。
+- 应用图标预设、自定义图标和裁剪。
+- 软件整体背景图上传和背景遮罩。
 
-  * 多选贴纸
-  * 拖动位置
-  * 双指旋转、缩放
-  * 大小滑块
-  * 0°–360° 旋转滑块
-  * 每页独立贴纸透明度
-* 底部任务栏背景透明度可调，文字和图标保持不透明。
-* 内置默认背景，默认卡片透明度 35%，默认任务栏背景透明度 30%。
+### 卡片背景与透明度
+
+卡片背景按页面独立保存（首页 AstrBot、Linux QQ、NRM、网页、设置）：
+
+- Q版图库和本地上传
+- 每页独立背景图和背景图透明度
+- 没有卡片背景图时可单独调整卡片透明度
+- 默认卡片透明度 35%
+
+### Q版贴纸
+
+- 每个页面可独立设置贴纸
+- 多选、拖动、双指旋转/缩放
+- 单张贴纸大小、0°–360° 旋转
+- 每页独立贴纸透明度
+- 旧版配置自动迁移
+
+### 底部任务栏
+
+- 任务栏背景透明度可调，默认 30%
+- 文字和图标保持不透明
+- 选中页签高亮保持原样
+
+### 默认背景
+
+内置一张默认背景图；未设置自定义背景时使用。清除自定义背景后会恢复默认背景。
+
+### 在线更新
+
+设置 → 关于 → 检查更新，会读取本仓库的 `updates/manager.json` 以及对应 Release 的 APK。更新目录使用独立的 ECDSA P-256 公钥验证，公钥编入 APK，签名私钥不进入仓库。
 
 详细更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 致谢
+
+感谢 [JunWan666](https://github.com/JunWan666) 以及原项目 [astrbot-for-android](https://github.com/JunWan666/astrbot-for-android)。没有原项目就没有这个美化版。
+
 ## 安装
 
-1. 从 Releases 下载 `AstrBot-NRM-2.51-arm64-v8a.apk`。
+1. 从 Releases 下载 `AstrBot-NRM-2.53-arm64-v8a.apk`。
 2. 覆盖安装或全新安装。
 3. 首次启动时按界面提示初始化运行环境。
 4. 如果之前安装过同包名版本，建议先停止正在运行的服务再覆盖安装。
 
-> 安装包内置 Ubuntu/PRoot 运行资源，体积约 1 GiB。首次初始化可能需要额外时间。
+> 安装包内置 Ubuntu/PRoot 运行资源，体积约 1 GiB，首次初始化可能需要较长时间。
 
 ## 构建
 
-源码不包含预编译 APK 和完整的约 1 GiB 运行时资源。构建方式见 [BUILDING.md](BUILDING.md)。
+源码不包含预编译 APK，也不包含约 1 GiB 的完整运行时资源；构建时需要原版 1.4.1 APK 合并运行时资源。
 
-源码仓库不包含签名私钥。请使用你自己的 keystore；否则构建出的 APK 不能覆盖已有的 Astrbot 巧克甜恋美化版。
+具体步骤见 [BUILDING.md](BUILDING.md)。
+
+源码仓库不包含签名私钥和更新签名私钥。请使用你自己的密钥；否则构建出的 APK 不能覆盖已有的 astrbot巧克甜恋美化版。
 
 ## 许可与署名
 
-* 原 Android 管理器代码：MIT，Copyright (c) 2026 JunWan666。
-* 管理器的修改部分遵循原 MIT 许可，保留原许可和署名。
-* AstrBot、NapCat、Linux QQ、Ubuntu、PRoot、Shizuku 等第三方组件分别遵循其自身许可。
-* 第三方许可清单见 [THIRD\_PARTY\_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-* 原始许可文件见 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和 [AUTHORS.md](AUTHORS.md)。
-* 完整的第三方通知和元数据在 [third-party/](third-party/) 目录。
+- 原 Android 管理器代码：MIT，Copyright (c) 2026 JunWan666。
+- 管理器修改部分继续使用 MIT 许可，保留原许可和署名。
+- 二改开发与维护：duming_gudi。
+- AstrBot、NapCat、Linux QQ、Ubuntu、PRoot、Shizuku 等第三方组件分别遵循各自许可。
+- 第三方清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 完整通知和元数据在 [third-party/](third-party/) 目录。
+- 原始许可文件见 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和 [AUTHORS.md](AUTHORS.md)。
 
 ### 运行时对应源码
 
 如果发布包含运行时的 APK，请同时保留原项目和上游源码入口：
 
-* [AstrBot v4.29.3 源码](https://github.com/AstrBotDevs/AstrBot/tree/v4.29.3)
-* [PRoot Termux v5.1.107.101 源码](https://github.com/termux/proot/tree/v5.1.107.101)
-* [原 Android 管理器项目](https://github.com/JunWan666/astrbot-for-android)
-* 第三方通知和组件版本见 [THIRD\_PARTY\_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [third-party/](third-party/)。
+- [AstrBot v4.29.3 源码](https://github.com/AstrBotDevs/AstrBot/tree/v4.29.3)
+- [PRoot Termux v5.1.107.101 源码](https://github.com/termux/proot/tree/v5.1.107.101)
+- [原 Android 管理器项目](https://github.com/JunWan666/astrbot-for-android)
+- 第三方通知和组件版本见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [third-party/](third-party/)。
 
 本项目是非官方修改版，与 JunWan666、AstrBot 官方没有隶属关系。
 
+## 素材版权提示
+
+软件中使用的 Q版人物图、默认背景图等图片素材由仓库维护者提供。图片版权归原权利人所有；如果要公开分发 APK 或源码，请先确认这些素材的转载、修改和再分发许可。默认背景原图带有水印，公开发布前请特别注意。
+
 ## 相关文档
 
-* [CHANGELOG.md](CHANGELOG.md) — 版本更新记录
-* [BUILDING.md](BUILDING.md) — 构建说明
-* [README-upstream.md](README-upstream.md) — 原项目 README
-
+- [CHANGELOG.md](CHANGELOG.md) — 版本更新记录
+- [BUILDING.md](BUILDING.md) — 构建说明
+- [README-upstream.md](README-upstream.md) — 原项目 README

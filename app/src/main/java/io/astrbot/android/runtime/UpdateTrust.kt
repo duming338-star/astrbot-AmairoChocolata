@@ -18,9 +18,9 @@ import java.security.interfaces.ECPublicKey
 import java.security.spec.X509EncodedKeySpec
 
 /** Trust comes from the APK build, never from a downloaded catalog or update package. */
-internal class UpdateTrust(context: Context) {
+internal class UpdateTrust(context: Context, publicKeyBase64: String = BuildConfig.UPDATE_PUBLIC_KEY) {
     val key: ECPublicKey = run {
-        val bytes = if (BuildConfig.UPDATE_PUBLIC_KEY.isNotEmpty()) Base64.decode(BuildConfig.UPDATE_PUBLIC_KEY, Base64.NO_WRAP)
+        val bytes = if (publicKeyBase64.isNotEmpty()) Base64.decode(publicKeyBase64, Base64.NO_WRAP)
         else if (BuildConfig.DEBUG) runCatching { context.assets.open("updates/trusted-key.der").use { it.readBytes() } }.getOrNull()
         else null
         requireLocalized(bytes != null && bytes.size in 1..4096) { AppText.get(R.string.ui_this_apk_has_no_trusted_update_key_configured_update) }

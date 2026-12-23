@@ -12,7 +12,8 @@ import androidx.compose.ui.unit.dp
 import io.astrbot.android.runtime.ManagerState
 import io.astrbot.android.runtime.InstalledVersionInspection
 
-@Composable internal fun ProjectAboutDialog(state: ManagerState, onDismiss: () -> Unit, onAuthor: () -> Unit) {
+@Composable internal fun ProjectAboutDialog(state: ManagerState, onDismiss: () -> Unit,
+    onAuthor: () -> Unit, onOriginalAuthor: () -> Unit) {
     AlertDialog(onDismissRequest = onDismiss, title = { Text(AppText.get(R.string.ui_app_and_component_versions)) }, text = {
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -23,9 +24,11 @@ import io.astrbot.android.runtime.InstalledVersionInspection
                 }
             }
             Text(AppText.get(R.string.ui_developed_and_maintained_by, ProjectIdentity.AUTHOR))
+            Text(AppText.get(R.string.ui_original_project_developer_and_maintainer, ProjectIdentity.ORIGINAL_AUTHOR))
             Text(AppText.get(R.string.ui_project_license, ProjectIdentity.LICENSE))
             Text(ProjectIdentity.COPYRIGHT, style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = onAuthor) { Text(AppText.get(R.string.ui_author_s_github_profile)) }
+            TextButton(onClick = onOriginalAuthor) { Text(AppText.get(R.string.ui_original_author_s_github_profile)) }
             HorizontalDivider()
             state.versions.filterKeys { it != "App" && it != "NapCat" }.forEach { (component, version) ->
                 Text("${componentLabel(component)}: $version", style = MaterialTheme.typography.bodySmall)
