@@ -40,6 +40,10 @@ APK 使用固定自签名证书；与 2.1.0 之后的同签名版本可以直接
 
 ## 功能
 
+###去除Snowluma和Napcat，替换为NotRainMeow
+
+-由于Snowlumaa和Napcat上游已闭源，将Snowluma替换为其正常更新fork项目NotRainMeow，部署方式为在NRM单独页面中下载并安装，本app仅在运行时从官方发布页下载NotRainMeow。
+
 ### 界面与外观
 
 - 重新设计的管理器界面和底部五项任务栏。
