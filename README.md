@@ -102,7 +102,8 @@ APK 使用固定自签名证书；与 2.1.0 之后的同签名版本可以直接
 
 ## 致谢
 
-感谢 [JunWan666](https://github.com/JunWan666) 以及原项目 [astrbot-for-android](https://github.com/JunWan666/astrbot-for-android)。没有原项目就没有这个美化版。软件默认图标为落雪提供，Pixiv(https://www.pixiv.net/users/101237447)，bilibil(https://space.bilibili.com/1015395180?spm_id_from=333.337.0.0)
+感谢 [JunWan666](https://github.com/JunWan666) 以及原项目 [astrbot-for-android](https://github.com/JunWan666/astrbot-for-android)。没有原项目就没有这个美化版。软件默认图标为落雪提供，Pixiv(https://www.pixiv.net/users/101237447)
+bilibil(https://space.bilibili.com/1015395180?spm_id_from=333.337.0.0)
 
 ## 安装
 
