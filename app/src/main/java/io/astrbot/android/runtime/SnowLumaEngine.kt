@@ -112,6 +112,7 @@ class SnowLumaRepository(private val context: Context) {
         const val HOOK_PROJECT_URL = "https://github.com/nofficalfs-legacy/SnowLuma-Archive/tree/v2.2.1"
         const val LICENSE_URL = "https://rainmeow.de/slowsnowwww/NotRainMeow/src/branch/v0.18.1/EULA.md"
         const val ARCHIVE_URL = "https://rainmeow.de/slowsnowwww/NotRainMeow/releases/download/v0.18.1/NotRainMeow-v0.18.1-lite.zip"
+        const val ARCHIVE_FALLBACK_URL = "https://git.snownative.dpdns.org/slowsnowwww/NotRainMeow/releases/download/v0.18.1/NotRainMeow-v0.18.1-lite.zip"
         const val ARCHIVE_SHA256 = "dbeec62f459125b02c7594e27ae930086f33ffda89acf0e983dee8cf49d28a7b"
         const val NODE_VERSION = "24.22.2"
         const val NODE_URL = "https://nodejs.org/dist/v24.22.2/node-v24.22.2-linux-arm64.tar.xz"
@@ -139,14 +140,15 @@ class SnowLumaRepository(private val context: Context) {
                 mkdir -p -- $dir
                 cd -- $dir
                 echo '[NRM] Downloading NotRainMeow v$RELEASE_VERSION ...'
-                curl -fL --retry 3 --connect-timeout 20 -o NotRainMeow.zip '$ARCHIVE_URL'
+                curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 --speed-time 60 --speed-limit 1024 -o NotRainMeow.zip '$ARCHIVE_URL' || \
+                curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 --speed-time 60 --speed-limit 1024 -o NotRainMeow.zip '$ARCHIVE_FALLBACK_URL'
                 printf '%s  %s\n' '$ARCHIVE_SHA256' 'NotRainMeow.zip' | sha256sum -c -
                 echo '[NRM] Extracting NotRainMeow ...'
                 python3 -m zipfile -e NotRainMeow.zip .
                 chmod +x native/snownative-linux-arm64/qq-native
                 rm -f NotRainMeow.zip
                 echo '[NRM] Downloading Node.js v$NODE_VERSION ...'
-                curl -fL --retry 3 --connect-timeout 20 -o node.tar.xz '$NODE_URL'
+                curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 --speed-time 60 --speed-limit 1024 -o node.tar.xz '$NODE_URL'
                 printf '%s  %s\n' '$NODE_SHA256' 'node.tar.xz' | sha256sum -c -
                 echo '[NRM] Extracting Node.js ...'
                 tar -xJf node.tar.xz --strip-components=2 'node-v$NODE_VERSION-linux-arm64/bin/node'
@@ -154,8 +156,8 @@ class SnowLumaRepository(private val context: Context) {
                 rm -f node.tar.xz
                 echo '[NRM] Preparing PRoot compatibility hook ...'
                 rm -f notrainmeow-hook.node notrainmeow-hook.so
-                curl -fL --retry 2 --connect-timeout 20 -o notrainmeow-hook.node '$HOOK_NODE_URL' || curl -fL --retry 2 --connect-timeout 20 -o notrainmeow-hook.node '$HOOK_NODE_FALLBACK_URL' || true
-                curl -fL --retry 2 --connect-timeout 20 -o notrainmeow-hook.so '$HOOK_SO_URL' || curl -fL --retry 2 --connect-timeout 20 -o notrainmeow-hook.so '$HOOK_SO_FALLBACK_URL' || true
+                curl -fL --retry 3 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o notrainmeow-hook.node '$HOOK_NODE_URL' || curl -fL --retry 3 --retry-delay 2 --connect-timeout 30 -o notrainmeow-hook.node '$HOOK_NODE_FALLBACK_URL' || true
+                curl -fL --retry 3 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o notrainmeow-hook.so '$HOOK_SO_URL' || curl -fL --retry 3 --retry-delay 2 --connect-timeout 30 -o notrainmeow-hook.so '$HOOK_SO_FALLBACK_URL' || true
                 if [ -f notrainmeow-hook.node ] && [ -f notrainmeow-hook.so ] && \
                    printf '%s  %s\n' '$HOOK_NODE_SHA256' 'notrainmeow-hook.node' | sha256sum -c - && \
                    printf '%s  %s\n' '$HOOK_SO_SHA256' 'notrainmeow-hook.so' | sha256sum -c -; then
@@ -184,10 +186,10 @@ class SnowLumaRepository(private val context: Context) {
             val hookLib = quote("$directory/native/notrainmeow-linux-arm64.so")
             return listOf(
                 "mkdir -p ${quote(directory)} && cd ${quote(directory)}",
-                "curl -fL --retry 3 -o NotRainMeow.zip $ARCHIVE_URL",
+                "curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o NotRainMeow.zip $ARCHIVE_URL || curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o NotRainMeow.zip $ARCHIVE_FALLBACK_URL",
                 "printf '%s  %s\\n' '$ARCHIVE_SHA256' 'NotRainMeow.zip' | sha256sum -c -",
                 "python3 -m zipfile -e NotRainMeow.zip . && chmod +x native/snownative-linux-arm64/qq-native && rm NotRainMeow.zip",
-                "curl -fL --retry 3 -o node.tar.xz $NODE_URL",
+                "curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o node.tar.xz $NODE_URL",
                 "printf '%s  %s\\n' '$NODE_SHA256' 'node.tar.xz' | sha256sum -c -",
                 "tar -xJf node.tar.xz --strip-components=2 'node-v$NODE_VERSION-linux-arm64/bin/node' && chmod +x ./node && rm node.tar.xz",
                 "curl -fL -o notrainmeow-hook.node $HOOK_NODE_URL || curl -fL -o notrainmeow-hook.node $HOOK_NODE_FALLBACK_URL || true",

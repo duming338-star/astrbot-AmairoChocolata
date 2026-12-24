@@ -15,16 +15,19 @@ internal object DesktopDownload {
     suspend fun download(client: OkHttpClient, url: String, archive: File, size: Long) = coroutineScope {
         var lastTime = System.nanoTime()
         var lastBytes = archive.length()
+        var failures = 0
         DesktopInstallStore.progress(lastBytes,size,0)
         while (archive.length() < size) {
             DesktopInstallStore.checkpoint()
-            var offset = archive.length()
+            val bytesBefore = archive.length()
+            var offset = bytesBefore
             val request = Request.Builder().url(url).apply { if (offset > 0) header("Range","bytes=$offset-") }.build()
             val call = client.newCall(request)
             DesktopInstallStore.attach(call)
             val cancellation = launch(start = CoroutineStart.UNDISPATCHED) {
                 try { awaitCancellation() } finally { call.cancel() }
             }
+            var transient: IOException? = null
             try {
                 call.execute().use { response ->
                     if (response.code == 200 && offset > 0) {
@@ -58,9 +61,14 @@ internal object DesktopDownload {
                     }
                 }
             } catch (failure: IOException) {
-                if (!DesktopInstallStore.interrupted()) throw failure
+                if (!DesktopInstallStore.interrupted()) transient = failure
             } finally { DesktopInstallStore.attach(null); cancellation.cancelAndJoin() }
-            if (!DesktopInstallStore.interrupted() && archive.length() < size) throw IOException("Incomplete archive")
+            if (DesktopInstallStore.interrupted()) break
+            if (archive.length() >= size) break
+            if (archive.length() > bytesBefore) failures = 0 else failures++
+            if (transient != null && failures >= 5) throw transient
+            if (failures >= 5) throw IOException("Incomplete archive")
+            delay(2_000L * failures.coerceAtLeast(1))
         }
         DesktopInstallStore.checkpoint()
         DesktopInstallStore.progress(archive.length(),size,0)

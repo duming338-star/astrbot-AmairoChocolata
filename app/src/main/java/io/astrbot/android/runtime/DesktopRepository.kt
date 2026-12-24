@@ -181,8 +181,8 @@ class DesktopRepository(private val context: Context) {
         val resume = File(directory,"download-source.json")
         if (DurableFiles.read(resume)?.optString("sha256") != spec.getString("sha256") || archive.length() > spec.getLong("bytes")) archive.delete()
         DurableFiles.write(resume,JSONObject().put("sha256",spec.getString("sha256")))
-        val client = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS)
-            .callTimeout(15, TimeUnit.MINUTES).followRedirects(false).build()
+        val client = OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS).readTimeout(90, TimeUnit.SECONDS)
+            .callTimeout(60, TimeUnit.MINUTES).followRedirects(false).build()
         try {
             progress(AppText.get(R.string.desktop_qq_downloading))
             DesktopDownload.download(client,spec.getString("url"),archive,spec.getLong("bytes"))

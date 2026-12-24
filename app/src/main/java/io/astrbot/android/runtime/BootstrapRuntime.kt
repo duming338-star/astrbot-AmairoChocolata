@@ -102,7 +102,7 @@ class BootstrapRuntime(private val context: Context) {
                 listOf("root", "tmp", "proc", "sys", "dev", "run", "var/tmp", "var/log", "var/cache", "persistent").forEach { File(staging, it).mkdirs() }
                 Os.chmod(File(staging, "tmp").path, 1023)
                 Os.chmod(File(staging, "var/tmp").path, 1023)
-                File(staging, "etc/resolv.conf").writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
+                GuestDns.update(context, staging)
                 progress(AppText.get(R.string.ui_verifying_extracted_runtime))
                 val verification = if (manifest.optString("kind") == "complete") {
                     "test -x /opt/qq/qq && test -f /opt/astrbot/main.py && " +
@@ -242,6 +242,8 @@ class BootstrapRuntime(private val context: Context) {
         val persistent = File(context.filesDir, "persistent").apply { mkdirs() }
         val manager = File(context.filesDir, "manager").apply { mkdirs() }
         io.astrbot.android.device.DeviceBridge.prepareGuest(context)
+        // Keep guest DNS in sync with the Android default network (notably on cellular).
+        GuestDns.update(context, guestRoot)
         val sharedFiles = File(context.getExternalFilesDir(null) ?: context.filesDir, "shared").apply { mkdirs() }
         // procfs reports Android host paths even inside PRoot. Keep our own
         // mapped files readable by those paths as well as their guest paths.

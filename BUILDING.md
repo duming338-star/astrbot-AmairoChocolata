@@ -75,15 +75,15 @@ $ANDROID_HOME/build-tools/35.0.0/apksigner sign \
   --v1-signing-enabled true \
   --v2-signing-enabled true \
   --v3-signing-enabled true \
-  --out AstrBot-NRM-2.52-arm64-v8a.apk \
+  --out AstrBot-NRM-2.54-arm64-v8a.apk \
   merged-aligned.apk
 ```
 
 ### 6. 校验
 
 ```bash
-$ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose AstrBot-NRM-2.52-arm64-v8a.apk
-sha256sum AstrBot-NRM-2.52-arm64-v8a.apk
+$ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose AstrBot-NRM-2.54-arm64-v8a.apk
+sha256sum AstrBot-NRM-2.54-arm64-v8a.apk
 ```
 
 ## 说明
