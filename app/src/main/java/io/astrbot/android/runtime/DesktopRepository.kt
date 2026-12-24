@@ -1,6 +1,7 @@
 package io.astrbot.android.runtime
 
 import android.content.Context
+import android.net.Uri
 import android.os.StatFs
 import android.system.Os
 import io.astrbot.android.AppText
@@ -24,7 +25,9 @@ class DesktopRepository(private val context: Context) {
     private val marker get() = File(runtime.rootfs, "var/lib/astrbot-manager/desktop.json")
     private val preferences = context.getSharedPreferences("manager", Context.MODE_PRIVATE)
     private val source by lazy { context.assets.open("runtime/desktop/sources.json").bufferedReader().use { JSONObject(it.readText()) } }
-    val qqVersion: String get() = source.getJSONObject("qq").getString("version")
+    val qqVersion: String get() = DurableFiles.read(File(directory, "qq.json"))
+        ?.optString("version")?.takeIf { it.isNotBlank() }
+        ?: source.getJSONObject("qq").getString("version")
     private val compatibilityDigest by lazy {
         val digest = java.security.MessageDigest.getInstance("SHA-256")
         for (name in listOf("guest_compat.c", "proc_locks.py", "guest-compat"))
@@ -42,9 +45,21 @@ class DesktopRepository(private val context: Context) {
                 File(runtime.rootfs, "usr/bin/$it").isFile
             } && File(runtime.rootfs, "usr/share/novnc/vnc.html").isFile
         val qqMarker = DurableFiles.read(File(directory, "qq.json"))
-        val qqPresent = qqMarker?.optInt("schemaVersion") == 1 && File(directory, "qq/opt/QQ/qq").isFile
-        val qq = qqPresent && qqMarker?.optString("archiveSHA256") == source.getJSONObject("qq").getString("sha256")
-        return DesktopConfiguration(installed, qq, qqPresent && !qq)
+        val qqVersion = qqMarker?.optString("version").orEmpty()
+        val qq = qqMarker?.optInt("schemaVersion") == 1 && qqVersion.isNotBlank() &&
+            File(directory, "qq/opt/QQ/qq").isFile
+        return DesktopConfiguration(installed, qq, qq && isQqVersionOlder(qqVersion, source.getJSONObject("qq").getString("version")))
+    }
+
+    private fun isQqVersionOlder(installed: String, expected: String): Boolean {
+        val current = Regex("\\d+").findAll(installed).map { it.value.toLongOrNull() ?: 0L }.toList()
+        val wanted = Regex("\\d+").findAll(expected).map { it.value.toLongOrNull() ?: 0L }.toList()
+        for (index in 0 until maxOf(current.size, wanted.size)) {
+            val left = current.getOrNull(index) ?: 0L
+            val right = wanted.getOrNull(index) ?: 0L
+            if (left != right) return left < right
+        }
+        return false
     }
 
     fun desired() = preferences.getBoolean("desired_desktop", false)
@@ -172,42 +187,50 @@ class DesktopRepository(private val context: Context) {
 
     fun password(): String = File(directory, "password").readText().trim().also { require(it.length == 8) }
 
-    suspend fun installQq(progress: (String) -> Unit) = withContext(Dispatchers.IO) {
+    suspend fun installQq(progress: (String) -> Unit, importUri: Uri? = null) = withContext(Dispatchers.IO) {
         checkLocalized(configuration().installed) { AppText.get(R.string.desktop_install_first) }
         checkLocalized(StatFs(context.filesDir.path).availableBytes >= 1024L * 1024 * 1024) { AppText.get(R.string.desktop_qq_space) }
         prepareAssets()
         val spec = source.getJSONObject("qq")
         val archive = File(directory, "download.deb")
         val resume = File(directory,"download-source.json")
-        if (DurableFiles.read(resume)?.optString("sha256") != spec.getString("sha256") || archive.length() > spec.getLong("bytes")) archive.delete()
-        DurableFiles.write(resume,JSONObject().put("sha256",spec.getString("sha256")))
-        val client = OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS).readTimeout(90, TimeUnit.SECONDS)
-            .callTimeout(60, TimeUnit.MINUTES).followRedirects(true).followSslRedirects(true).build()
-        val urls = listOf(spec.getString("url"), spec.optString("fallbackUrl"))
-            .filter { it.isNotBlank() }.distinct()
+        if (importUri != null) {
+            archive.delete()
+            DurableFiles.removeRecord(resume)
+        } else {
+            if (DurableFiles.read(resume)?.optString("sha256") != spec.getString("sha256") || archive.length() > spec.getLong("bytes")) archive.delete()
+            DurableFiles.write(resume,JSONObject().put("sha256",spec.getString("sha256")))
+        }
+        val client = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS)
+            .callTimeout(15, TimeUnit.MINUTES).followRedirects(false).build()
         try {
-            progress(AppText.get(R.string.desktop_qq_downloading))
-            var lastFailure: Throwable? = null
-            for (url in urls) {
-                try {
-                    DesktopDownload.download(client, url, archive, spec.getLong("bytes"))
-                    lastFailure = null
-                    break
-                } catch (failure: Throwable) {
-                    if (failure is CancellationException) throw failure
-                    lastFailure = failure
-                }
+            progress(AppText.get(if (importUri != null) R.string.qq_importing else R.string.desktop_qq_downloading))
+            if (importUri != null) {
+                val imported = runCatching {
+                    context.contentResolver.openInputStream(importUri)?.use { input ->
+                        archive.outputStream().use { output -> input.copyTo(output) }
+                    } ?: throw java.io.IOException("No input stream")
+                }.isSuccess
+                checkLocalized(imported) { AppText.get(R.string.qq_import_failed) }
+            } else {
+                DesktopDownload.download(client,spec.getString("url"),archive,spec.getLong("bytes"))
             }
-            if (lastFailure != null) throw lastFailure
             DesktopInstallStore.phase(DesktopInstallStage.VERIFYING)
-            val verified = archive.length() == spec.getLong("bytes") && CpolarRepository.digest(archive) == spec.getString("sha256")
-            if (!verified) archive.delete()
-            checkLocalized(verified) {
-                AppText.get(R.string.desktop_integrity_failed)
+            if (importUri == null) {
+                val verified = archive.length() == spec.getLong("bytes") && CpolarRepository.digest(archive) == spec.getString("sha256")
+                if (!verified) archive.delete()
+                checkLocalized(verified) {
+                    AppText.get(R.string.desktop_integrity_failed)
+                }
+            } else {
+                checkLocalized(archive.length() > 0) { AppText.get(R.string.qq_import_failed) }
             }
             DesktopInstallStore.phase(DesktopInstallStage.INSTALLING)
             progress(AppText.get(R.string.desktop_qq_unpacking))
-            checkLocalized(runInstaller("qq", 180) == 0 && configuration().qqInstalled) { AppText.get(R.string.desktop_qq_failed) }
+            val mode = if (importUri != null) "qq-import" else "qq"
+            checkLocalized(runInstaller(mode, 180) == 0 && configuration().qqInstalled) {
+                AppText.get(if (importUri != null) R.string.qq_import_failed else R.string.desktop_qq_failed)
+            }
             archive.delete(); DurableFiles.removeRecord(resume)
         } finally {
             client.dispatcher.executorService.shutdown(); client.connectionPool.evictAll()

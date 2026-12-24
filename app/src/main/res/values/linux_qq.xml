@@ -14,6 +14,10 @@
     <string name="qq_open">打开 QQ</string>
     <string name="qq_stop">停止 QQ</string>
     <string name="qq_download_hint">从腾讯官方下载约 198 MiB，支持暂停和继续。</string>
+    <string name="qq_import_installer">导入 ARM64 安装包</string>
+    <string name="qq_import_hint">如果流量下载慢，可先在浏览器或电脑下载官方 Linux QQ ARM64 安装包（.deb），再从这里导入安装。支持官方更新版本。</string>
+    <string name="qq_importing">正在导入安装包…</string>
+    <string name="qq_import_failed">导入失败：请选择官方 Linux QQ ARM64 .deb 安装包。</string>
     <string name="qq_open_hint">打开时自动准备桌面；启动配置变化时自动重启 QQ，否则复用现有会话。未登录时在 QQ 窗口扫码，离开页面后继续运行。</string>
     <string name="qq_operation_error">操作未完成</string>
     <string name="qq_connections">连接与管理</string>

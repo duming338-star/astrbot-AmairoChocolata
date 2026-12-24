@@ -14,6 +14,10 @@
     <string name="qq_open">Open QQ</string>
     <string name="qq_stop">Stop QQ</string>
     <string name="qq_download_hint">About 198 MiB from Tencent. Pause and resume supported.</string>
+    <string name="qq_import_installer">Import ARM64 installer</string>
+    <string name="qq_import_hint">If downloads are slow, first download the official Linux QQ ARM64 .deb in a browser or on another device, then import it here. Newer official versions are accepted.</string>
+    <string name="qq_importing">Importing installer…</string>
+    <string name="qq_import_failed">Import failed: select the official Linux QQ ARM64 .deb package.</string>
     <string name="qq_open_hint">Opening QQ prepares the desktop and restarts QQ if its startup profile changed; otherwise it reuses the session. Sign in inside QQ if needed. Leaving this page keeps it running.</string>
     <string name="qq_operation_error">Operation incomplete</string>
     <string name="qq_connections">Connections and management</string>

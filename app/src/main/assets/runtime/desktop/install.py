@@ -110,14 +110,20 @@ def install_compatibility():
     (ROOT / 'guest-compat').chmod(0o700)
 
 
-def install_qq():
+def install_qq(strict=True):
     archive = ROOT / 'download.deb'
     spec = SOURCES['qq']
-    assert archive.stat().st_size == spec['bytes']
-    with archive.open('rb') as stream:
-        assert hashlib.file_digest(stream, 'sha256').hexdigest() == spec['sha256']
+    if strict:
+        assert archive.stat().st_size == spec['bytes']
+        with archive.open('rb') as stream:
+            assert hashlib.file_digest(stream, 'sha256').hexdigest() == spec['sha256']
     assert subprocess.check_output(['dpkg-deb', '-f', str(archive), 'Architecture'], text=True).strip() == 'arm64'
-    assert subprocess.check_output(['dpkg-deb', '-f', str(archive), 'Version'], text=True).strip() == spec['version']
+    version = subprocess.check_output(['dpkg-deb', '-f', str(archive), 'Version'], text=True).strip()
+    assert version
+    if strict:
+        assert version == spec['version']
+    with archive.open('rb') as stream:
+        archive_sha256 = hashlib.file_digest(stream, 'sha256').hexdigest()
     target, staged, previous = (ROOT / name for name in ['qq', 'qq.installing', 'qq.previous'])
     marker = ROOT / 'qq.json'
     if previous.exists():
@@ -126,8 +132,8 @@ def install_qq():
             assert not target.is_symlink(), 'Existing QQ must be a managed directory'
             package = json.loads((target / 'opt/QQ/resources/app/package.json').read_text())
             committed = json.loads(marker.read_text()) if marker.exists() else {}
-            if (package.get('version') == spec['version'] == committed.get('version')
-                    and committed.get('archiveSHA256') == spec['sha256']):
+            if (package.get('version') == version == committed.get('version')
+                    and committed.get('archiveSHA256') == archive_sha256):
                 # The marker commits the replacement. Cleanup may have been interrupted.
                 assert package['main'] == './application.asar/app_launcher/index.js'
                 assert not (target / 'opt/QQ/resources/app/loadNapCat.js').exists()
@@ -152,7 +158,7 @@ def install_qq():
     staged.mkdir()
     run('dpkg-deb', '-x', str(archive), str(staged))
     package = json.loads((staged / 'opt/QQ/resources/app/package.json').read_text())
-    assert package['version'] == spec['version']
+    assert package['version'] == version
     assert package['main'] == './application.asar/app_launcher/index.js'
     assert not (staged / 'opt/QQ/resources/app/loadNapCat.js').exists()
     output = subprocess.check_output(['ldd', str(staged / 'opt/QQ/qq')], text=True)
@@ -162,7 +168,7 @@ def install_qq():
         target.rename(previous)
     try:
         staged.rename(target)
-        atomic_json(marker, {'schemaVersion': 1, 'version': spec['version'], 'archiveSHA256': spec['sha256']})
+        atomic_json(marker, {'schemaVersion': 1, 'version': version, 'archiveSHA256': archive_sha256})
     except BaseException:
         if target.exists():
             target.rename(staged)
@@ -231,6 +237,8 @@ def main():
         run('apt-get', 'clean')
     elif mode == 'qq':
         install_qq()
+    elif mode == 'qq-import':
+        install_qq(strict=False)
     else:
         raise ValueError('Unknown preparation operation')
 

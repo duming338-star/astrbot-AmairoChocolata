@@ -27,7 +27,7 @@
     <string name="personalization_icon_hint">Android does not allow an arbitrary launcher icon to be generated at runtime. Choose one of the three illustrations or the gradient brand icon; the launcher may take a few seconds to refresh.</string>
     <string name="personalization_icon_photo1">Illustration 1</string>
     <string name="personalization_icon_photo2">Illustration 2</string>
-    <string name="personalization_icon_photo3">Illustration 3</string>
+    <string name="personalization_icon_photo3">Default icon</string>
     <string name="personalization_icon_brand">Gradient brand</string>
     <string name="personalization_current">Current</string>
     <string name="personalization_icon_applied">Icon changed; the launcher may take a few seconds to refresh.</string>

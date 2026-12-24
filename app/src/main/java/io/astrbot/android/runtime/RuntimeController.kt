@@ -331,7 +331,7 @@ class RuntimeController(private val context: Context, private val scope: Corouti
             !desktopRepository.configuration().installed
         // QQ and NotRainMeow installations fork many short-lived guest processes. Pause
         // other guest workloads so Android's per-UID process/thread limit is not exhausted.
-        val maintenance = prepareDesktop || action in setOf("desktop-qq-install", "snowluma-install")
+        val maintenance = prepareDesktop || action == "snowluma-install"
         updateState { it.copy(executing = true, error = if (readOnlyCheck) diagnosticSnapshot.error else null, notice = null) }
         if (action.startsWith("snowluma-")) SnowLumaStore.state.update { it.copy(error = null) }
         if (action.startsWith("ssh-")) SshStore.state.update { it.copy(busy = true, error = null) }
@@ -470,12 +470,15 @@ class RuntimeController(private val context: Context, private val scope: Corouti
                     snowluma.stop()
                     desktop.stop(); desktop.refresh()
                 }
-                "desktop-qq-install" -> {
+                "desktop-qq-install", "desktop-qq-import" -> {
+                    val importUri = if (action == "desktop-qq-import") {
+                        Uri.parse(requireNotNullLocalized(sourceUri) { AppText.get(R.string.qq_import_failed) })
+                    } else null
                     snowluma.stop()
                     desktop.stopQq()
                     desktopRepository.setQqDesired(false)
                     DesktopInstallStore.install(context,"qq") {
-                        desktopRepository.installQq { phase -> updateState { it.copy(phase = phase) } }
+                        desktopRepository.installQq({ phase -> updateState { it.copy(phase = phase) } }, importUri)
                     }
                     desktop.refresh()
                 }

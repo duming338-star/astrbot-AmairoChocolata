@@ -109,6 +109,12 @@ class DesktopActivity : LocalizedActivity() {
                     withContext(Dispatchers.Main) { Toast.makeText(this@DesktopActivity, AppText.get(R.string.cpolar_export_error), Toast.LENGTH_LONG).show() }
             }
         }
+        val importDeb = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                val request = RuntimeService.command(this@DesktopActivity, "desktop-qq-import", sourceUri = uri.toString())
+                if (intent.getBooleanExtra(EXTRA_OPEN_QQ, false)) pendingInstallOpen = request
+            }
+        }
         BackHandler { back() }
         LaunchedEffect(entryPending, installationChecked, enabled, lifecycleState) {
             if (entryPending && installationChecked && enabled && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
@@ -212,6 +218,9 @@ class DesktopActivity : LocalizedActivity() {
                                 }, Modifier.fillMaxWidth(), enabled = enabled && manager.environmentInstalled)
                                 ManagerActionButton(AppText.get(R.string.qq_stop), { command("qq-stop") }, Modifier.fillMaxWidth(), ActionTone.STOP, enabled && (state.qqRunning || state.qqStarting))
                             }
+                            ManagerActionButton(AppText.get(R.string.qq_import_installer), { importDeb.launch(arrayOf("*/*")) },
+                                Modifier.fillMaxWidth(), ActionTone.NEUTRAL, enabled = enabled && manager.environmentInstalled)
+                            Text(AppText.get(R.string.qq_import_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(AppText.get(R.string.qq_open_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (!manager.environmentInstalled) Text(AppText.get(R.string.cpolar_initialize_first), style = MaterialTheme.typography.bodySmall)

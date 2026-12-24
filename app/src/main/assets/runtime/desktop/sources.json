@@ -5,8 +5,7 @@
   "packages": ["xvfb", "xauth", "fluxbox", "feh", "x11vnc", "novnc", "websockify", "dbus-x11", "fonts-wqy-zenhei", "tmux", "x11-utils", "build-essential", "python3", "curl", "ca-certificates"],
   "qq": {
     "version": "3.2.34-53644",
-    "url": "https://qqdl.gtimg.cn/qqfile/QQNTV2/9.9.36/release/9ee04bef/QQ_3.2.34_260924_arm64_01.deb",
-    "fallbackUrl": "https://github.com/soloxiaoye2022/QQ-Linux/releases/download/3.2.34-53644/QQ-3.2.34-53644-arm64.deb",
+    "url": "https://qqdl.gtimg.cn/qqfile/QQNT/9.9.36/beta/9ee04bef/linuxqq_3.2.34-53644_arm64.deb",
     "bytes": 207538924,
     "sha256": "181b895cb573548e396e54bb0548cca92ffdc1b1a4b018fa4551bb062385fdca"
   }

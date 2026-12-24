@@ -27,7 +27,7 @@
     <string name="personalization_icon_hint">Android 不能在运行时生成任意启动器图标；这里提供 3 张插画和品牌渐变图标，点击即可切换。桌面可能需要几秒刷新。</string>
     <string name="personalization_icon_photo1">插画 1</string>
     <string name="personalization_icon_photo2">插画 2</string>
-    <string name="personalization_icon_photo3">插画 3</string>
+    <string name="personalization_icon_photo3">默认图标</string>
     <string name="personalization_icon_brand">品牌渐变</string>
     <string name="personalization_current">当前</string>
     <string name="personalization_icon_applied">图标已切换；桌面可能需要几秒刷新。</string>

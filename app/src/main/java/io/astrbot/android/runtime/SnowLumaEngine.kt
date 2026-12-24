@@ -116,6 +116,7 @@ class SnowLumaRepository(private val context: Context) {
         const val ARCHIVE_SHA256 = "dbeec62f459125b02c7594e27ae930086f33ffda89acf0e983dee8cf49d28a7b"
         const val NODE_VERSION = "24.22.2"
         const val NODE_URL = "https://nodejs.org/dist/v24.22.2/node-v24.22.2-linux-arm64.tar.xz"
+        const val NODE_MIRROR_URL = "https://cdn.npmmirror.com/binaries/node/v24.22.2/node-v24.22.2-linux-arm64.tar.xz"
         const val NODE_SHA256 = "eb187837a2230d4047161ac0be008584e16b46f726e9c9490ee35dc6b17d9ba8"
         const val HOOK_NODE_URL = "https://fastly.jsdelivr.net/gh/nofficalfs-legacy/SnowLuma-Archive@v2.2.1/packages/runtime/native/snowluma-linux-arm64.node"
         const val HOOK_SO_URL = "https://fastly.jsdelivr.net/gh/nofficalfs-legacy/SnowLuma-Archive@v2.2.1/packages/runtime/native/snowluma-linux-arm64.so"
@@ -149,6 +150,7 @@ class SnowLumaRepository(private val context: Context) {
                 chmod +x native/snownative-linux-arm64/qq-native
                 rm -f NotRainMeow.zip
                 echo '[NRM] Downloading Node.js v$NODE_VERSION ...'
+                curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 --speed-time 60 --speed-limit 1024 -o node.tar.xz '$NODE_MIRROR_URL' || \
                 curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 --speed-time 60 --speed-limit 1024 -o node.tar.xz '$NODE_URL'
                 printf '%s  %s\n' '$NODE_SHA256' 'node.tar.xz' | sha256sum -c -
                 echo '[NRM] Extracting Node.js ...'
@@ -190,7 +192,7 @@ class SnowLumaRepository(private val context: Context) {
                 "curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o NotRainMeow.zip $ARCHIVE_URL || curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o NotRainMeow.zip $ARCHIVE_FALLBACK_URL",
                 "printf '%s  %s\\n' '$ARCHIVE_SHA256' 'NotRainMeow.zip' | sha256sum -c -",
                 "python3 -m zipfile -e NotRainMeow.zip . && chmod +x native/snownative-linux-arm64/qq-native && rm NotRainMeow.zip",
-                "curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o node.tar.xz $NODE_URL",
+                "curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o node.tar.xz $NODE_MIRROR_URL || curl -fL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o node.tar.xz $NODE_URL",
                 "printf '%s  %s\\n' '$NODE_SHA256' 'node.tar.xz' | sha256sum -c -",
                 "tar -xJf node.tar.xz --strip-components=2 'node-v$NODE_VERSION-linux-arm64/bin/node' && chmod +x ./node && rm node.tar.xz",
                 "curl -fL -o notrainmeow-hook.node $HOOK_NODE_URL || curl -fL -o notrainmeow-hook.node $HOOK_NODE_FALLBACK_URL || true",
