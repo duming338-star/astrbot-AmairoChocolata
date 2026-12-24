@@ -11,19 +11,21 @@
 - 架构：`arm64-v8a`
 - 最低系统：Android 8.0（API 26）
 - 大小：1,075,978,780 字节（约 1.00 GiB）
-- SHA-256：`1615AFF583A89D08B865D78222F232A136B05CEF9E900EAF2D6B2C4AEF8F301F`
+- SHA-256：`DE7F3BAF381BFE3982F60862FA55955444C017F2CA1049B005797E2EF793AAEA`
 - 签名：v1 + v2 + v3，RSA 3072
 - 证书：`CN=AstrBot NRM Edition, O=Custom Build, C=CN`
 - 证书 SHA-256：`DFBD0C176BAC74382F73717510273DD71AB9F0B8D91DE34109E80878C5D36CB1`
 
-## 2.54 移动网络下载修复
+## 2.54 移动网络与安装修复
 
-- 修复移动数据下 Linux QQ 和 NotRainMeow 下载容易报网络错误的问题：
+- 修复移动数据下 Linux QQ 和 NotRainMeow 下载/安装失败的问题：
   - 之前 PRoot 客机的 `/etc/resolv.conf` 固定为 `1.1.1.1` 和 `8.8.8.8`，部分移动网络无法访问，导致 apt/curl 域名解析失败。
   - 现在每次启动客机进程前，都会读取 Android 当前默认网络的 DNS 并刷新客机的 `/etc/resolv.conf`；仅在没有系统 DNS 时回退到公共 DNS。
-  - Linux QQ 下载增加了失败自动重试和断点续传；连接、读取和总超时也放宽，适应移动网络的波动。
+  - Linux QQ 官方旧下载地址已经返回 404；改为当前官方地址 `QQ_3.2.34_260924_arm64_01.deb`，文件 SHA-256 和版本 `3.2.34-53644` 保持不变。
+  - Linux QQ 下载增加了失败自动重试、断点续传、重定向跟随和 GitHub 归档备用地址；连接、读取和总超时也放宽。
+  - 修复 `notrainmeow-install: 13: Cannot fork`：这不是网络问题，而是 Android 单 UID 进程/线程限制。安装 Linux QQ 或 NRM 前暂停其他客机服务，安装完成后自动恢复，并在安装脚本中尝试提高客机进程限额。
   - NotRainMeow 安装脚本增加了 curl 重试、错误重试和低速超时，并加入官方 Forgejo 发布页 `git.snownative.dpdns.org` 作为备用下载地址。
-- 版本号 `2.54`，versionCode `20022`。
+- 版本号 `2.54`，versionCode `20022`。该修复包已由用户实机测试通过。
 
 ## 2.53 作者与更新通道
 
@@ -367,4 +369,4 @@ Android 不允许应用在运行时把任意图片直接替换 APK 的启动器�
 - 旧版 AstrBot 数据可通过旧 App 的“便携备份”导出，再在新 App 中导入。
 - 新应用首次使用需要重新初始化运行环境，不能直接复用旧包名的 `/data` 目录。
 - 这是自签名包，不能覆盖升级官方签名的旧 APK；需要新旧并存或卸载旧版后再安装。
-- 2.2.1 图标切换已在连接的 MIX 2S 上通过 ADB 验证；2.54 已完成源码构建、资源合并、APK 签名和 APK 结构校验。当前 ADB 设备未连接，移动数据下载修复尚未在手机上实测。
+- 2.2.1 图标切换已在连接的 MIX 2S 上通过 ADB 验证；2.54 已完成源码构建、资源合并、APK 签名和 APK 结构校验，并已由用户实机测试通过 Linux QQ 和 NRM 安装。

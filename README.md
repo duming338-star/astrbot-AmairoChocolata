@@ -81,8 +81,10 @@ APK 使用固定自签名证书；与 2.1.0 之后的同签名版本可以直接
 ### 移动数据网络
 
 - PRoot 客机使用 Android 当前默认网络的 DNS，不再固定使用公共 DNS。
-- Linux QQ 下载支持断点续传和自动重试，适配移动网络波动。
+- 修复 Linux QQ 官方下载地址失效，改用当前官方地址，并增加归档备用地址。
+- Linux QQ 下载支持断点续传、自动重试和跟随重定向。
 - NotRainMeow 安装增加 curl 重试、低速超时和官方备用下载地址。
+- 安装 Linux QQ 或 NotRainMeow 前暂停其他客机服务，避免 Android 进程限制导致 `Cannot fork`。
 
 ### 在线更新
 

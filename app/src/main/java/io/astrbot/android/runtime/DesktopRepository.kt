@@ -182,10 +182,23 @@ class DesktopRepository(private val context: Context) {
         if (DurableFiles.read(resume)?.optString("sha256") != spec.getString("sha256") || archive.length() > spec.getLong("bytes")) archive.delete()
         DurableFiles.write(resume,JSONObject().put("sha256",spec.getString("sha256")))
         val client = OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS).readTimeout(90, TimeUnit.SECONDS)
-            .callTimeout(60, TimeUnit.MINUTES).followRedirects(false).build()
+            .callTimeout(60, TimeUnit.MINUTES).followRedirects(true).followSslRedirects(true).build()
+        val urls = listOf(spec.getString("url"), spec.optString("fallbackUrl"))
+            .filter { it.isNotBlank() }.distinct()
         try {
             progress(AppText.get(R.string.desktop_qq_downloading))
-            DesktopDownload.download(client,spec.getString("url"),archive,spec.getLong("bytes"))
+            var lastFailure: Throwable? = null
+            for (url in urls) {
+                try {
+                    DesktopDownload.download(client, url, archive, spec.getLong("bytes"))
+                    lastFailure = null
+                    break
+                } catch (failure: Throwable) {
+                    if (failure is CancellationException) throw failure
+                    lastFailure = failure
+                }
+            }
+            if (lastFailure != null) throw lastFailure
             DesktopInstallStore.phase(DesktopInstallStage.VERIFYING)
             val verified = archive.length() == spec.getLong("bytes") && CpolarRepository.digest(archive) == spec.getString("sha256")
             if (!verified) archive.delete()
@@ -202,7 +215,8 @@ class DesktopRepository(private val context: Context) {
     }
 
     private suspend fun runInstaller(mode: String, seconds: Long, progress: ((String) -> Unit)? = null): Int = coroutineScope {
-        val process = runtime.processBuilder("/usr/bin/python3", "$GUEST/install.py", mode).start()
+        val process = runtime.processBuilder("/bin/sh", "-c",
+            "ulimit -u 8192 2>/dev/null || true; exec /usr/bin/python3 $GUEST/install.py $mode").start()
         var packageTotal = 0
         val unpacked = mutableSetOf<String>()
         val configured = mutableSetOf<String>()

@@ -329,6 +329,9 @@ class RuntimeController(private val context: Context, private val scope: Corouti
         val readOnlyCheck = action in setOf("export-diagnostics", "check-environment")
         val prepareDesktop = action == "desktop-install" || action in setOf("initialize", "desktop-start", "desktop-open", "desktop-qq-start", "desktop-qq-open", "desktop-qq-install", "desktop-lan-save") &&
             !desktopRepository.configuration().installed
+        // QQ and NotRainMeow installations fork many short-lived guest processes. Pause
+        // other guest workloads so Android's per-UID process/thread limit is not exhausted.
+        val maintenance = prepareDesktop || action in setOf("desktop-qq-install", "snowluma-install")
         updateState { it.copy(executing = true, error = if (readOnlyCheck) diagnosticSnapshot.error else null, notice = null) }
         if (action.startsWith("snowluma-")) SnowLumaStore.state.update { it.copy(error = null) }
         if (action.startsWith("ssh-")) SshStore.state.update { it.copy(busy = true, error = null) }
@@ -350,7 +353,7 @@ class RuntimeController(private val context: Context, private val scope: Corouti
                 updateState { it.copy(notice = AppText.get(R.string.ui_diagnostics_exported_review_log_contents_before_sharing)) }
                 return@withLock
             }
-            resumeSsh = prepareDesktop || action in setOf("backup", "backup-apk", "restore", "export-backup", "apply-backup", "apply-update", "rollback", "apply-runtime", "rollback-runtime", "repair-runtime", "apply-napcat", "rollback-napcat") ||
+            resumeSsh = maintenance || action in setOf("backup", "backup-apk", "restore", "export-backup", "apply-backup", "apply-update", "rollback", "apply-runtime", "rollback-runtime", "repair-runtime", "apply-napcat", "rollback-napcat") ||
                 backups.hasPendingRestore || updates.hasPendingUpdate || napcat.hasPendingUpdate || images.hasPendingUpdate
             if (resumeSsh) {
                 terminal.stop(if (TerminalStore.state.value.running) AppText.get(R.string.terminal_maintenance_closed) else null)
@@ -360,7 +363,7 @@ class RuntimeController(private val context: Context, private val scope: Corouti
                 snowluma.stop()
                 desktop.stop(paused = desktopRepository.desired())
             }
-            if (prepareDesktop) {
+            if (maintenance) {
                 resumeBots = ServiceId.entries.filter { it != ServiceId.NAPCAT && supervisors.getValue(it).state.value.desiredRunning }
                 supervisors.values.toList().reversed().forEach { it.stop() }
             }

@@ -136,6 +136,7 @@ class SnowLumaRepository(private val context: Context) {
             val dir = quote(directory)
             val hookLib = quote("$directory/native/notrainmeow-linux-arm64.so")
             return """
+                ulimit -u 8192 2>/dev/null || true
                 set -eu
                 mkdir -p -- $dir
                 cd -- $dir
