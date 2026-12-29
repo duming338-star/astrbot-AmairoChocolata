@@ -1,7 +1,7 @@
 # astrbot巧克甜恋美化版
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.54-blue.svg)](../../releases/latest)
+[![Version](https://img.shields.io/badge/version-2.55--theme.5-blue.svg)](../../releases/latest)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg?logo=android&logoColor=white)](https://developer.android.com/)
 ![Architecture](https://img.shields.io/badge/architecture-arm64--v8a-64748B.svg)
 
@@ -21,16 +21,16 @@
 
 Release 附件包含：
 
-- `AstrBot-NRM-2.54-arm64-v8a.apk` — 安装包
-- `Astrbot-Beautified-2.54-source.zip` — 源码归档
-- `Astrbot-ThirdPartyNotices-2.54.zip` — 第三方许可证和元数据
+- `AstrBot-NRM-2.55-theme.5-arm64-v8a.apk` — 安装包
+- `Astrbot-Beautified-2.55-theme.5-source.zip` — 源码归档
+- `Astrbot-ThirdPartyNotices-2.55-theme.5.zip` — 第三方许可证和元数据
 - `SHA256SUMS.txt` — SHA-256 校验值
 
 版本信息：
 
 | 项目 | 值 |
 |---|---|
-| 当前版本 | `2.54` |
+| 当前版本 | `2.55-theme.5` |
 | 包名 | `io.astrbot.android.nrm` |
 | 架构 | `arm64-v8a` |
 | 最低系统 | Android 8.0 |
@@ -107,7 +107,7 @@ APK 使用固定自签名证书；与 2.1.0 之后的同签名版本可以直接
 
 ## 安装
 
-1. 从 Releases 下载 `AstrBot-NRM-2.54-arm64-v8a.apk`。
+1. 从 Releases 下载 `AstrBot-NRM-2.55-theme.5-arm64-v8a.apk`。
 2. 覆盖安装或全新安装。
 3. 首次启动时按界面提示初始化运行环境。
 4. 如果之前安装过同包名版本，建议先停止正在运行的服务再覆盖安装。
